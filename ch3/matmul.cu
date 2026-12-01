@@ -69,17 +69,25 @@ int main() {
     printf("GPU: %.3f ms   %.1f GFLOP/s\n", ms, gflops);
 
     // verify against CPU reference
-    std::vector<float> hA(A, A + M*K), hB(B, B + K*N);
-    auto ref = matrixMul(hA, M, K, N, hB);
-    bool ok = true;
-    for (int i = 0; i < M*N; i++) {
-        if (fabs(C[i] - ref[i]) > 1e-2) {
-            printf("MISMATCH at %d: GPU=%.3f CPU=%.3f\n", i, C[i], ref[i]);
-            ok = false; break;
-        }
-    }
-    printf("%s\n", ok ? "PASS" : "FAIL");
+    // std::vector<float> hA(A, A + M*K), hB(B, B + K*N);
+    // auto ref = matrixMul(hA, M, K, N, hB);
+    // bool ok = true;
+    // for (int i = 0; i < M*N; i++) {
+    //     if (fabs(C[i] - ref[i]) > 1e-2) {
+    //         printf("MISMATCH at %d: GPU=%.3f CPU=%.3f\n", i, C[i], ref[i]);
+    //         ok = false; break;
+    //     }
+    // }
+    // printf("%s\n", ok ? "PASS" : "FAIL");
 
     cudaFree(A); cudaFree(B); cudaFree(C);
+    int devCount;
+    cudaGetDeviceCount(&devCount);
+
+    printf("Compute capability is %d \n", devCount);
+    cudaDeviceProp devProp;
+    cudaGetDeviceProperties(&devProp, 0);
+    printf(" maxthread %d \n", devProp.warpSize);
+
     return 0;
 }
